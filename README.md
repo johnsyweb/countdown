@@ -60,9 +60,9 @@ This makes it easy to share interesting solutions with others!
 ### Running the Website
 
 ```bash
-pnpm run dev      # Start development server
-pnpm run build    # Build for production
-pnpm run preview  # Preview production build
+aube run dev      # Start development server
+aube run build    # Build for production
+aube run preview  # Preview production build
 ```
 
 ### Lighthouse
@@ -70,7 +70,7 @@ pnpm run preview  # Preview production build
 Run [Lighthouse](https://developer.chrome.com/docs/lighthouse/) (performance, accessibility, best-practices, SEO) against the production preview. Build first, then run. Set `BASE_URL` to match your deploy path if needed.
 
 ```bash
-pnpm run build && pnpm run lighthouse
+aube run build && aube run lighthouse
 ```
 
 The report is written to `lighthouse-report.json`. The script requires all category scores to be 100 or it exits with an error.
@@ -79,7 +79,7 @@ The report is written to `lighthouse-report.json`. The script requires all categ
 
 ### Prerequisites
 
-This project uses [Mise](https://mise.jdx.dev/) to manage tool versions (Node.js and pnpm).
+This project uses [Mise](https://mise.jdx.dev/) to manage tool versions (Node.js and aube).
 
 #### Installing Mise
 
@@ -109,41 +109,43 @@ source ~/.bashrc  # or ~/.zshrc
 
 ### Setup
 
-1. **Install tools** (Node.js and pnpm):
+1. **Install tools** (Node.js and aube):
    ```bash
    mise install
    ```
 
 2. **Install dependencies**:
    ```bash
-   pnpm install
+   aube install
    ```
 
 3. **Install Playwright browsers** (required for OG image generation):
    ```bash
-   pnpm exec playwright install --with-deps chromium
+   aube exec playwright install --with-deps chromium
    ```
 
-That's it! Mise will automatically use the correct versions of Node.js (20) and pnpm (10) as specified in `.mise.toml`.
+That's it! Mise uses the Node.js and aube versions pinned in `.tool-versions`. Installs follow the paranoid settings in [`aube-workspace.yaml`](aube-workspace.yaml) (see [ADR 0001](docs/adr/0001-aube-paranoid-package-manager.md)).
+
+Run `mise run cibuild` for the same gate as CI: frozen install, format check, lint, type check, tests, dependency audit and build.
 
 **Note:** The Open Graph preview image is generated automatically during the build process by screenshotting the actual website using Playwright.
 
 ### Running Tests
 
 ```bash
-pnpm test              # Run tests once
-pnpm run test:watch    # Run tests in watch mode
-pnpm run test:coverage # Run tests with coverage report
+aube test              # Run tests once
+aube run test:watch    # Run tests in watch mode
+aube run test:coverage # Run tests with coverage report
 ```
 
 ### Code Quality
 
 ```bash
-pnpm run type-check    # Check TypeScript types
-pnpm run lint          # Run ESLint
-pnpm run format        # Format code with Prettier
-pnpm run format:check  # Check if code is formatted
-pnpm run precommit     # Run all checks (format, lint, type-check, test)
+aube run type-check    # Check TypeScript types
+aube run lint          # Run ESLint
+aube run format        # Format code with Prettier
+aube run format:check  # Check if code is formatted
+aube run precommit     # Run all checks (format, lint, type-check, test)
 ```
 
 ## CI/CD
@@ -151,20 +153,13 @@ pnpm run precommit     # Run all checks (format, lint, type-check, test)
 A single CI/CD workflow runs on push, pull request, and workflow_dispatch:
 
 1. **build** – Install deps, build website (with Playwright for OG image), cache `website/dist`.
-2. **lint-test** – Restore cache (or build if miss), format check, lint, type-check, tests.
+2. **lint-test** – Restore cache (or build if miss), format check, lint, type-check, tests, dependency audit.
 3. **lighthouse** – Restore cache (or build if miss), run Lighthouse (performance, accessibility, best-practices, SEO); must score 100 in all.
 4. **build-for-deploy** – On `main` only, after build + lint-test + lighthouse succeed: rebuild and upload Pages artifact.
 5. **deploy** – Deploy to GitHub Pages.
+6. **renovate-verify** – On pull requests that are not from Renovate, passes once build, lint-test and lighthouse succeed. Renovate branches get this check from the `aube-lock` workflow instead.
 
-- **Dependabot**: Keeps dependencies up to date
-  - Weekly updates for npm packages and GitHub Actions (labels: `dependencies`)
-  - Groups minor and patch updates; PRs use merge commits. The auto-merge workflow enables merge when CI passes. Require the CI/CD status checks on `main` via branch protection, e.g. using the `gh` CLI:
-
-    ```bash
-    ./scripts/set-branch-protection.sh
-    ```
-
-    This requires the `build`, `lint-test`, and `lighthouse` checks to pass before merging (including Dependabot PRs).
+Dependencies are updated by [Renovate](https://docs.renovatebot.com/) using the shared [johnsyweb/renovate-config](https://github.com/johnsyweb/renovate-config) preset, with access and the `require-ci-clean-build` branch ruleset managed in [johnsyweb/github-infra](https://github.com/johnsyweb/github-infra). The ruleset requires `renovate-verify`, `build`, `lint-test` and `lighthouse` before anything merges into `main`. The `aube-lock` workflow regenerates `aube-lock.yaml` and runs `./script/cibuild` on Renovate branches (see [ADR 0002](docs/adr/0002-renovate-for-dependency-updates.md)). Run `mise run update-deps` to bump within the ranges in `package.json` locally.
 
 ## License
 

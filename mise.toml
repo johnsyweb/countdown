@@ -1,0 +1,43 @@
+[tasks.bootstrap]
+description = "Install mise tools and a frozen dependency tree (aube ci)"
+file = "script/bootstrap"
+
+[tasks.ci-install]
+description = "Frozen dependency install for CI"
+file = "script/ci-install"
+
+[tasks.update]
+description = "Refresh tools and dependencies after git pull"
+file = "script/update"
+
+[tasks.update-deps]
+description = "Show outdated packages and bump within package.json ranges (aube update)"
+file = "script/update-deps"
+
+[tasks.format-check]
+description = "Check Prettier formatting"
+file = "script/format-check"
+
+[tasks.lint]
+description = "Run ESLint"
+file = "script/lint"
+
+[tasks.typecheck]
+description = "Run TypeScript type check"
+file = "script/typecheck"
+
+[tasks.test]
+description = "Run unit tests once"
+file = "script/test"
+
+[tasks.build]
+description = "Production build to website/dist/"
+file = "script/build"
+
+[tasks.audit]
+description = "Audit dependencies (moderate severity and above)"
+file = "script/audit"
+
+[tasks.cibuild]
+description = "Run local CI checks sequentially (ci-install, format-check, lint, typecheck, test, audit, build)"
+file = "script/cibuild"

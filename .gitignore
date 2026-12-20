@@ -9,6 +9,5 @@ lighthouse-report.json
 .env
 .vscode/
 .idea/
-pnpm-workspace.yaml
 
 

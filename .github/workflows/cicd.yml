@@ -29,20 +29,28 @@ jobs:
           cache: true
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Cache aube store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.local/share/aube/store
+          key: ${{ runner.os }}-aube-${{ hashFiles('aube-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-aube-
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: ./script/ci-install
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium
+        run: aube exec playwright install --with-deps chromium
 
       - name: Build
-        run: pnpm run build
+        run: aube run build
 
       - name: Cache dist
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: website/dist
-          key: build-${{ hashFiles('**/pnpm-lock.yaml', 'website/**', 'src/**', 'scripts/**', 'vite.config.ts') }}
+          key: build-${{ hashFiles('aube-lock.yaml', 'website/**', 'src/**', 'scripts/**', 'vite.config.ts') }}
 
   lint-test:
     runs-on: ubuntu-latest
@@ -57,33 +65,44 @@ jobs:
           cache: true
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Cache aube store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.local/share/aube/store
+          key: ${{ runner.os }}-aube-${{ hashFiles('aube-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-aube-
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: ./script/ci-install
 
       - name: Restore dist cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: dist-cache
         with:
           path: website/dist
-          key: build-${{ hashFiles('**/pnpm-lock.yaml', 'website/**', 'src/**', 'scripts/**', 'vite.config.ts') }}
+          key: build-${{ hashFiles('aube-lock.yaml', 'website/**', 'src/**', 'scripts/**', 'vite.config.ts') }}
 
       - name: Build if cache miss
         if: steps.dist-cache.outputs.cache-hit != 'true'
         run: |
-          pnpm exec playwright install --with-deps chromium
-          pnpm run build
+          aube exec playwright install --with-deps chromium
+          aube run build
 
       - name: Format check
-        run: pnpm run format:check
+        run: aube run format:check
 
       - name: Lint
-        run: pnpm run lint
+        run: aube run lint
 
       - name: Type check
-        run: pnpm run type-check
+        run: aube run type-check
 
       - name: Run tests
-        run: pnpm test
+        run: aube test
+
+      - name: Audit dependencies
+        run: ./script/audit
 
   lighthouse:
     runs-on: ubuntu-latest
@@ -98,31 +117,49 @@ jobs:
           cache: true
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Cache aube store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.local/share/aube/store
+          key: ${{ runner.os }}-aube-${{ hashFiles('aube-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-aube-
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: ./script/ci-install
 
       - name: Restore dist cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: dist-cache
         with:
           path: website/dist
-          key: build-${{ hashFiles('**/pnpm-lock.yaml', 'website/**', 'src/**', 'scripts/**', 'vite.config.ts') }}
+          key: build-${{ hashFiles('aube-lock.yaml', 'website/**', 'src/**', 'scripts/**', 'vite.config.ts') }}
 
       - name: Build if cache miss
         if: steps.dist-cache.outputs.cache-hit != 'true'
         run: |
-          pnpm exec playwright install --with-deps chromium
-          pnpm run build
+          aube exec playwright install --with-deps chromium
+          aube run build
         env:
           BASE_URL: /${{ github.event.repository.name }}/
 
       - name: Install Chromium for Lighthouse
-        run: pnpm exec playwright install --with-deps chromium
+        run: aube exec playwright install --with-deps chromium
 
       - name: Run Lighthouse
-        run: pnpm run lighthouse
+        run: aube run lighthouse
         env:
           BASE_URL: /${{ github.event.repository.name }}/
+
+  # Branch ruleset requires renovate-verify. aube-lock publishes it on renovate/**
+  # pushes; this job covers every other pull request so merges are not blocked.
+  renovate-verify:
+    needs: [build, lint-test, lighthouse]
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Non-Renovate merge gate
+        run: echo "CI jobs green; renovate-verify satisfied for non-Renovate PRs."
 
   build-for-deploy:
     runs-on: ubuntu-latest
@@ -138,15 +175,23 @@ jobs:
           cache: true
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Cache aube store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.local/share/aube/store
+          key: ${{ runner.os }}-aube-${{ hashFiles('aube-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-aube-
+
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: ./script/ci-install
 
       - name: Build
         env:
           BASE_URL: /${{ github.event.repository.name }}/
         run: |
-          pnpm exec playwright install --with-deps chromium
-          pnpm run build
+          aube exec playwright install --with-deps chromium
+          aube run build
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d

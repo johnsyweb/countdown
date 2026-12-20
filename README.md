@@ -153,20 +153,13 @@ aube run precommit     # Run all checks (format, lint, type-check, test)
 A single CI/CD workflow runs on push, pull request, and workflow_dispatch:
 
 1. **build** – Install deps, build website (with Playwright for OG image), cache `website/dist`.
-2. **lint-test** – Restore cache (or build if miss), format check, lint, type-check, tests.
+2. **lint-test** – Restore cache (or build if miss), format check, lint, type-check, tests, dependency audit.
 3. **lighthouse** – Restore cache (or build if miss), run Lighthouse (performance, accessibility, best-practices, SEO); must score 100 in all.
 4. **build-for-deploy** – On `main` only, after build + lint-test + lighthouse succeed: rebuild and upload Pages artifact.
 5. **deploy** – Deploy to GitHub Pages.
+6. **renovate-verify** – On pull requests that are not from Renovate, passes once build, lint-test and lighthouse succeed. Renovate branches get this check from the `aube-lock` workflow instead.
 
-- **Dependabot**: Keeps dependencies up to date
-  - Weekly updates for npm packages and GitHub Actions (labels: `dependencies`)
-  - Groups minor and patch updates; PRs use merge commits. The auto-merge workflow enables merge when CI passes. Require the CI/CD status checks on `main` via branch protection, e.g. using the `gh` CLI:
-
-    ```bash
-    ./scripts/set-branch-protection.sh
-    ```
-
-    This requires the `build`, `lint-test`, and `lighthouse` checks to pass before merging (including Dependabot PRs).
+Dependencies are updated by [Renovate](https://docs.renovatebot.com/) using the shared [johnsyweb/renovate-config](https://github.com/johnsyweb/renovate-config) preset, with access and the `require-ci-clean-build` branch ruleset managed in [johnsyweb/github-infra](https://github.com/johnsyweb/github-infra). The ruleset requires `renovate-verify`, `build`, `lint-test` and `lighthouse` before anything merges into `main`. The `aube-lock` workflow regenerates `aube-lock.yaml` and runs `./script/cibuild` on Renovate branches (see [ADR 0002](docs/adr/0002-renovate-for-dependency-updates.md)). Run `mise run update-deps` to bump within the ranges in `package.json` locally.
 
 ## License
 

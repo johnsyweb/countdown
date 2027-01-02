@@ -13,6 +13,7 @@ A beautiful web interface is available in the `website/` directory, built with T
 **🌐 Live Demo:** The website is automatically deployed to [my website](https://www.johnsy.com/countdown/).
 
 Features:
+
 - Site header and footer with breadcrumb navigation (johnsy.com / Countdown)
 - Green-on-black display for the target
 - Six blue number cards for input
@@ -29,11 +30,13 @@ Features:
 You can pre-fill the target and numbers using URL query parameters:
 
 **Comma-separated format:**
+
 ```
 ?target=355&numbers=3,3,5,6,8,100
 ```
 
 **Individual parameters:**
+
 ```
 ?target=355&n1=3&n2=3&n3=5&n4=6&n5=8&n6=100
 ```
@@ -43,14 +46,17 @@ When all fields (target and 6 numbers) are provided via query parameters, the so
 ### Sharing Solutions
 
 Each solution has a "Share" button that makes it easy to share solutions:
+
 - On Apple devices (iOS/macOS), it opens the native share sheet
 - On other devices, it copies the permalink to your clipboard
 
 The permalink includes:
+
 - Query parameters with the target and numbers
 - An anchor link to the specific solution (e.g., `#solution-123456`)
 
 When someone visits the permalink:
+
 1. The form is automatically populated with the numbers
 2. The solver runs automatically
 3. The page scrolls to and highlights the specific solution
@@ -84,11 +90,13 @@ This project uses [Mise](https://mise.jdx.dev/) to manage tool versions (Node.js
 #### Installing Mise
 
 **macOS/Linux:**
+
 ```bash
 curl https://mise.run | sh
 ```
 
 **Homebrew:**
+
 ```bash
 brew install mise
 ```
@@ -96,6 +104,7 @@ brew install mise
 **Other installation methods:** See [mise.jdx.dev](https://mise.jdx.dev/getting-started.html)
 
 After installation, activate Mise in your shell:
+
 ```bash
 # For bash
 echo 'eval "$(mise activate bash)"' >> ~/.bashrc
@@ -110,11 +119,13 @@ source ~/.bashrc  # or ~/.zshrc
 ### Setup
 
 1. **Install tools** (Node.js and aube):
+
    ```bash
    mise install
    ```
 
 2. **Install dependencies**:
+
    ```bash
    aube install
    ```
@@ -163,7 +174,7 @@ Dependencies are updated by [Renovate](https://docs.renovatebot.com/) using the 
 
 ## License
 
-MIT
+[MIT](LICENSE)
 
 ## Dependency audit
 

@@ -2,6 +2,10 @@ paranoid: true
 packageManagerStrictVersion: true
 # 7 days — aligned with Renovate minimumReleaseAge in johnsyweb/renovate-config
 minimumReleaseAge: 10080
+# Transitive security pins for advisories published after the current lockfile.
+overrides:
+  ws: '>=8.23.4' # TODO: remove this override
+  minimatch: '>=11.0.25' # TODO: remove this override
 # Lifecycle scripts stay fail-closed; add an entry only after review.
 allowBuilds: {}
 # chromium-bidi (via lighthouse and puppeteer-core) moved from GitHub Actions OIDC

@@ -137,7 +137,7 @@ source ~/.bashrc  # or ~/.zshrc
 
 That's it! Mise uses the Node.js and aube versions pinned in `.tool-versions`. Installs follow the paranoid settings in [`aube-workspace.yaml`](aube-workspace.yaml) (see [ADR 0001](docs/adr/0001-aube-paranoid-package-manager.md)).
 
-Run `mise run cibuild` for the same gate as CI: frozen install, format check, lint, type check, tests, dependency audit and build.
+Run `mise run cibuild` for the same gate as CI: frozen install, format check, lint, type check, tests, dependency audit, overdue TODO check and build.
 
 **Note:** The Open Graph preview image is generated automatically during the build process by screenshotting the actual website using Playwright.
 
@@ -164,7 +164,7 @@ aube run precommit     # Run all checks (format, lint, type-check, test)
 A single CI/CD workflow runs on push, pull request, and workflow_dispatch:
 
 1. **build** – Install deps, build website (with Playwright for OG image), cache `website/dist`.
-2. **lint-test** – Restore cache (or build if miss), format check, lint, type-check, tests, dependency audit.
+2. **lint-test** – Restore cache (or build if miss), format check, lint, type-check, tests, dependency audit, overdue TODO check.
 3. **lighthouse** – Restore cache (or build if miss), run Lighthouse (performance, accessibility, best-practices, SEO); must score 100 in all.
 4. **build-for-deploy** – On `main` only, after build + lint-test + lighthouse succeed: rebuild and upload Pages artifact.
 5. **deploy** – Deploy to GitHub Pages.
@@ -179,3 +179,5 @@ Dependencies are updated by [Renovate](https://docs.renovatebot.com/) using the 
 ## Dependency audit
 
 Dependencies are audited on every pull request and push to `main`, and weekly by the [`aube-audit`](.github/workflows/aube-audit.yml) workflow.
+
+When a security fix is too new for `minimumReleaseAge`, add that release to `minimumReleaseAgeExclude` in [`aube-workspace.yaml`](aube-workspace.yaml) and mark temporary overrides with a `TODO`. [glyptodont](https://github.com/johnsyweb/glyptodont) fails CI and `mise run cibuild` once a TODO is more than seven days old, so those pins are removed after the release has aged out. Run the check with `mise run todos`, which needs Docker and the full git history.

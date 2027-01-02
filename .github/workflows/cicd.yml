@@ -58,6 +58,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # glyptodont dates TODOs with git blame, which needs full history.
+          fetch-depth: 0
 
       - name: Setup mise
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92
@@ -103,6 +106,9 @@ jobs:
 
       - name: Audit dependencies
         run: ./script/audit
+
+      - name: Check overdue TODOs
+        run: ./script/todos
 
   lighthouse:
     runs-on: ubuntu-latest

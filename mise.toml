@@ -38,6 +38,10 @@ file = "script/build"
 description = "Audit dependencies (moderate severity and above)"
 file = "script/audit"
 
+[tasks.todos]
+description = "Fail on TODOs older than the release-age window"
+file = "script/todos"
+
 [tasks.cibuild]
-description = "Run local CI checks sequentially (ci-install, format-check, lint, typecheck, test, audit, build)"
+description = "Run local CI checks sequentially (ci-install, format-check, lint, typecheck, test, audit, todos, build)"
 file = "script/cibuild"
